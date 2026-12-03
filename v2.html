@@ -1,0 +1,930 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Counter App V2</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f5f7;
+    color: #111827;
+    margin: 0;
+    padding: 25px 16px;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+}
+
+h1, h2, p {
+    margin: 10px 0;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+.center {
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+    color: #64748b;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+    color: white;
+    padding: 16px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #2563eb;
+    width: 100%;
+}
+
+.secondary {
+    background: #374151;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.counter-button {
+    flex: 1;
+    height: 115px;
+    font-size: 48px;
+    font-weight: bold;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.counter-button span {
+    display: block;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.counter-button:active {
+    transform: scale(0.97);
+}
+
+#minus {
+    background: #dc2626;
+}
+
+#plus {
+    background: #16a34a;
+}
+
+#total {
+    font-size: 90px;
+    font-weight: bold;
+    letter-spacing: -4px;
+    margin: 10px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.stat {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 6px;
+}
+
+.green {
+    color: #16a34a;
+}
+
+.red {
+    color: #dc2626;
+}
+
+#status {
+    font-size: 13px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+#pending {
+    font-size: 12px;
+    color: #b45309;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+}
+
+th, td {
+    padding: 12px 4px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: right;
+}
+
+th:first-child, td:first-child {
+    text-align: left;
+    width: 46%;
+    overflow-wrap: anywhere;
+}
+
+th {
+    color: #64748b;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    font-size: 14px;
+    color: #b45309;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    color: #94a3b8;
+    text-align: center;
+    font-size: 12px;
+    margin: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Counter App</h1>
+        <p class="label">Shared Occupancy Tracking</p>
+    </div>
+
+    <p id="message"></p>
+
+    <!-- CREATE BUILDING SESSION -->
+
+    <div id="createPanel" class="card hidden">
+        <h2>Create Building Session</h2>
+        <p class="label">
+            Enter the name of your venue or event.
+        </p>
+
+        <input
+            id="buildingInput"
+            placeholder="e.g. Nightclub"
+            maxlength="100"
+        >
+
+        <button id="createButton" class="primary">
+            Create Session
+        </button>
+    </div>
+
+    <!-- REGISTER NAMED ENTRANCE -->
+
+    <div id="joinPanel" class="card hidden">
+        <h2>Name Your Counter</h2>
+
+        <p id="joinBuilding"></p>
+
+        <p class="label">
+            Choose the entrance or location
+            where you will be counting.
+        </p>
+
+        <input
+            id="entranceInput"
+            placeholder="e.g. Front Entrance"
+            maxlength="100"
+        >
+
+        <button id="joinButton" class="primary">
+            Join Session
+        </button>
+
+        <p class="label center">
+            Maximum 3 registered devices per session
+        </p>
+    </div>
+
+    <!-- MAIN COUNTING INTERFACE -->
+
+    <div id="mainPanel" class="hidden">
+
+        <div class="card center">
+
+            <h2 id="buildingName"></h2>
+
+            <div id="status"></div>
+
+            <div class="label">
+                TOTAL BUILDING OCCUPANCY
+            </div>
+
+            <div id="total">0</div>
+
+            <p id="deviceCount" class="label"></p>
+            <p id="pending"></p>
+
+        </div>
+
+        <div class="card">
+
+            <div class="label">
+                YOUR COUNTING LOCATION
+            </div>
+
+            <h2 id="entranceName"></h2>
+
+            <div class="buttons">
+
+                <button id="minus" class="counter-button">
+                    −
+                    <span>EXIT</span>
+                </button>
+
+                <button id="plus" class="counter-button">
+                    +
+                    <span>ENTRY</span>
+                </button>
+
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <div class="label">Entered</div>
+                    <strong id="myEntries" class="green">0</strong>
+                </div>
+
+                <div class="stat">
+                    <div class="label">Exited</div>
+                    <strong id="myExits" class="red">0</strong>
+                </div>
+
+                <div class="stat">
+                    <div class="label">Net</div>
+                    <strong id="myNet">0</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Location Breakdown</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>In</th>
+                        <th>Out</th>
+                        <th>Net</th>
+                    </tr>
+                </thead>
+
+                <tbody id="breakdown"></tbody>
+            </table>
+
+        </div>
+
+        <button id="shareButton" class="primary">
+            Copy Session Link
+        </button>
+
+        <button id="newButton" class="secondary">
+            Start New Building Session
+        </button>
+
+    </div>
+
+    <div class="footer">
+        Counter App · Version 2 Prototype
+    </div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+    "https://zucdnfbcffuqhpkgwvxb.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_gbZxvaf6A6zJKyxgYSWlNw_lLo6FXso";
+
+const $ = id => document.getElementById(id);
+
+const sessionId = new URLSearchParams(
+    location.search
+).get("session");
+
+const storageKey = "counter-v2:" + sessionId;
+
+let state = null;
+let syncing = false;
+let connected = false;
+let storageFailed = false;
+
+function message(text) {
+    $("message").textContent = text;
+}
+
+function showPanel(panel) {
+    ["createPanel", "joinPanel", "mainPanel"]
+        .forEach(id => {
+            $(id).classList.toggle(
+                "hidden", id !== panel
+            );
+        });
+}
+
+function saveState(nextState) {
+    try {
+        localStorage.setItem(
+            storageKey,
+            JSON.stringify(nextState)
+        );
+
+        state = nextState;
+        storageFailed = false;
+
+        return true;
+
+    } catch (error) {
+        storageFailed = true;
+
+        message(
+            "Unable to save locally. Counting paused to prevent data loss."
+        );
+
+        if (state && state.snapshot) render();
+
+        return false;
+    }
+}
+
+async function rpc(name, parameters = {}) {
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(), 8000
+    );
+
+    try {
+
+        const response = await fetch(
+            SUPABASE_URL + "/rest/v1/rpc/" + name,
+            {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(parameters),
+                signal: controller.signal
+            }
+        );
+
+        if (!response.ok) {
+
+            const error = await response.json()
+                .catch(() => ({}));
+
+            throw new Error(
+                error.message || "Connection failed"
+            );
+        }
+
+        return await response.json();
+
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+async function createSession() {
+
+    const name = $("buildingInput").value.trim();
+
+    if (!name) {
+        message("Please enter a building name.");
+        return;
+    }
+
+    $("createButton").disabled = true;
+
+    message("Creating building session...");
+
+    try {
+
+        const id = await rpc(
+            "v2_create_session",
+            { p_name: name }
+        );
+
+        if (!id) throw new Error("Session not created");
+
+        const url = new URL(location.href);
+
+        url.searchParams.set("session", id);
+
+        location.href = url.toString();
+
+    } catch (error) {
+
+        message(error.message);
+
+        $("createButton").disabled = false;
+    }
+}
+
+async function joinSession() {
+
+    const name = $("entranceInput").value.trim();
+
+    if (!name) {
+        message("Please name your counter.");
+        return;
+    }
+
+    $("joinButton").disabled = true;
+
+    message("Registering your counter...");
+
+    try {
+
+        if (!state) {
+
+            if (!saveState({
+                token: crypto.randomUUID(),
+                counterId: null,
+                name: name,
+                pending: [],
+                snapshot: null
+            })) return;
+        }
+
+        const counterId = await rpc(
+            "v2_join_session",
+            {
+                p_session_id: sessionId,
+                p_device_token: state.token,
+                p_name: name
+            }
+        );
+
+        if (!counterId) {
+            throw new Error("Registration failed");
+        }
+
+        if (!saveState({
+            ...state,
+            counterId: counterId,
+            name: name
+        })) return;
+
+        showPanel("mainPanel");
+
+        await synchronize();
+
+    } catch (error) {
+
+        message(error.message);
+
+    } finally {
+
+        $("joinButton").disabled = false;
+    }
+}
+
+function signed(number) {
+    return number > 0 ? "+" + number : String(number);
+}
+
+function render() {
+
+    if (!state || !state.snapshot) {
+        $("plus").disabled = true;
+        $("minus").disabled = true;
+        $("status").textContent = "Connecting...";
+        return;
+    }
+
+    const snapshot = state.snapshot;
+
+    const counters = snapshot.counters.map(
+        counter => ({ ...counter })
+    );
+
+    let mine = counters.find(
+        counter => counter.id === state.counterId
+    );
+
+    if (!mine) {
+        mine = {
+            id: state.counterId,
+            name: state.name,
+            entries: 0,
+            exits: 0,
+            net: 0
+        };
+
+        counters.push(mine);
+    }
+
+    for (const event of state.pending) {
+
+        if (event.direction === 1) {
+            mine.entries++;
+        } else {
+            mine.exits++;
+        }
+
+        mine.net += event.direction;
+    }
+
+    const total = counters.reduce(
+        (sum, counter) => sum + counter.net,
+        0
+    );
+
+    $("buildingName").textContent =
+        snapshot.building_name;
+
+    $("entranceName").textContent = mine.name;
+
+    $("total").textContent = total;
+
+    $("myEntries").textContent = mine.entries;
+
+    $("myExits").textContent = mine.exits;
+
+    $("myNet").textContent = signed(mine.net);
+
+    $("deviceCount").textContent =
+        counters.length + " of 3 devices registered";
+
+    $("pending").textContent =
+        state.pending.length
+            ? state.pending.length +
+              " unsynced events · Estimated total"
+            : "";
+
+    $("plus").disabled = storageFailed;
+    $("minus").disabled = storageFailed;
+
+    if (!navigator.onLine || !connected) {
+
+        $("status").textContent =
+            "● Offline or reconnecting · Estimated total";
+
+        $("status").style.color = "#b45309";
+
+    } else if (state.pending.length) {
+
+        $("status").textContent =
+            "● Online · Synchronizing";
+
+        $("status").style.color = "#2563eb";
+
+    } else {
+
+        $("status").textContent =
+            "● Online · Synced";
+
+        $("status").style.color = "#16a34a";
+    }
+
+    if (total < 0) {
+        $("pending").textContent +=
+            " | Negative total: verify counts.";
+    }
+
+    const body = $("breakdown");
+
+    body.replaceChildren();
+
+    for (const counter of counters) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            counter.name,
+            counter.entries,
+            counter.exits,
+            signed(counter.net)
+        ];
+
+        for (const value of values) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        }
+
+        body.appendChild(row);
+    }
+}
+
+function addEvent(direction) {
+
+    if (!state || !state.snapshot || storageFailed) {
+        return;
+    }
+
+    const event = {
+        id: crypto.randomUUID(),
+        direction: direction,
+        occurred_at: new Date().toISOString()
+    };
+
+    const nextState = {
+        ...state,
+        pending: [...state.pending, event]
+    };
+
+    if (!saveState(nextState)) return;
+
+    render();
+
+    synchronize();
+}
+
+async function synchronize() {
+
+    if (
+        syncing ||
+        !state ||
+        !state.counterId ||
+        storageFailed
+    ) return;
+
+    if (!navigator.onLine) {
+
+        connected = false;
+
+        render();
+
+        return;
+    }
+
+    syncing = true;
+
+    try {
+
+        const batch = state.pending.slice(0, 500);
+
+        let acknowledged = [];
+
+        if (batch.length) {
+
+            acknowledged = await rpc(
+                "v2_sync_events",
+                {
+                    p_counter_id: state.counterId,
+                    p_device_token: state.token,
+                    p_events: batch
+                }
+            );
+
+            if (
+                !Array.isArray(acknowledged) ||
+                !batch.every(event =>
+                    acknowledged.includes(event.id)
+                )
+            ) {
+                throw new Error("Incomplete event confirmation");
+            }
+        }
+
+        const snapshot = await rpc(
+            "v2_get_session",
+            { p_session_id: sessionId }
+        );
+
+        if (!snapshot) {
+            throw new Error("Session not found");
+        }
+
+        const acknowledgedIds = new Set(acknowledged);
+
+        const remaining = state.pending.filter(
+            event => !acknowledgedIds.has(event.id)
+        );
+
+        if (!saveState({
+            ...state,
+            snapshot: snapshot,
+            pending: remaining
+        })) return;
+
+        connected = true;
+
+        message("");
+
+    } catch (error) {
+
+        connected = false;
+
+        if (!state.snapshot) {
+            message(error.message);
+        }
+
+        console.error(error);
+
+    } finally {
+
+        syncing = false;
+
+        render();
+    }
+}
+
+async function shareSession() {
+
+    try {
+
+        await navigator.clipboard.writeText(
+            location.href
+        );
+
+        alert("Session link copied!");
+
+    } catch (error) {
+
+        prompt(
+            "Copy this session link:",
+            location.href
+        );
+    }
+}
+
+async function initialize() {
+
+    if (!sessionId) {
+
+        showPanel("createPanel");
+
+        return;
+    }
+
+    try {
+
+        const saved = localStorage.getItem(storageKey);
+
+        if (saved) {
+            state = JSON.parse(saved);
+        }
+
+        if (state && state.counterId) {
+
+            showPanel("mainPanel");
+
+            render();
+
+            await synchronize();
+
+        } else {
+
+            showPanel("joinPanel");
+
+            const snapshot = await rpc(
+                "v2_get_session",
+                { p_session_id: sessionId }
+            );
+
+            if (!snapshot) {
+                throw new Error("Session not found");
+            }
+
+            $("joinBuilding").textContent =
+                snapshot.building_name;
+
+            if (state && state.name) {
+                $("entranceInput").value = state.name;
+            }
+        }
+
+    } catch (error) {
+
+        message(
+            "Unable to connect: " + error.message
+        );
+    }
+}
+
+$("createButton").onclick = createSession;
+
+$("joinButton").onclick = joinSession;
+
+$("plus").onclick = () => addEvent(1);
+
+$("minus").onclick = () => addEvent(-1);
+
+$("shareButton").onclick = shareSession;
+
+$("newButton").onclick = () => {
+
+    if (state && state.pending.length) {
+
+        alert(
+            "Please reconnect and synchronize all pending counts first."
+        );
+
+        return;
+    }
+
+    if (confirm("Create a separate building session?")) {
+
+        location.href = location.pathname;
+    }
+};
+
+window.addEventListener("online", synchronize);
+
+window.addEventListener("offline", () => {
+
+    connected = false;
+
+    render();
+});
+
+setInterval(synchronize, 1000);
+
+if ("serviceWorker" in navigator) {
+
+    navigator.serviceWorker.register("/sw.js")
+        .catch(error => console.log(
+            "Offline page caching not ready:", error
+        ));
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
