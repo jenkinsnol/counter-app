@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
-<title>Counter App V2.1</title>
+<meta name="referrer" content="no-referrer">
+<title>Counter App V2.2</title>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -72,7 +72,7 @@ button {
 }
 
 button:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
@@ -83,6 +83,12 @@ button:disabled {
 
 .secondary {
     background: #374151;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.transfer-button {
+    background: #0f766e;
     width: 100%;
     margin-top: 10px;
 }
@@ -225,7 +231,7 @@ th {
 }
 
 .hidden {
-    display: none;
+    display: none !important;
 }
 
 #message {
@@ -235,13 +241,22 @@ th {
     overflow-wrap: anywhere;
 }
 
+.notice {
+    padding: 15px;
+    border-radius: 12px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
 .footer {
     color: #94a3b8;
     text-align: center;
     font-size: 12px;
     margin: 20px 0;
 }
-
 </style>
 </head>
 
@@ -266,25 +281,21 @@ th {
             Building or event name
         </label>
 
-        <input
-            id="buildingInput"
+        <input id="buildingInput"
             placeholder="e.g. Nightclub"
-            maxlength="100"
-        >
+            maxlength="100">
 
         <label for="capacityInput" class="label">
             Maximum building capacity
         </label>
 
-        <input
-            id="capacityInput"
+        <input id="capacityInput"
             type="number"
             inputmode="numeric"
             min="1"
             max="2147483647"
             step="1"
-            placeholder="e.g. 300"
-        >
+            placeholder="e.g. 300">
 
         <button id="createButton" class="primary">
             Create Session
@@ -292,7 +303,7 @@ th {
 
     </div>
 
-    <!-- REGISTER NAMED ENTRANCE -->
+    <!-- JOIN SESSION -->
 
     <div id="joinPanel" class="card hidden">
 
@@ -305,23 +316,43 @@ th {
             where you will be counting.
         </p>
 
-        <input
-            id="entranceInput"
+        <input id="entranceInput"
             placeholder="e.g. Front Entrance"
-            maxlength="100"
-        >
+            maxlength="100">
 
         <button id="joinButton" class="primary">
             Join Session
         </button>
 
         <p class="label center">
-            Maximum 3 registered devices per session
+            Maximum 3 counting stations per session
         </p>
 
     </div>
 
-    <!-- MAIN COUNTING INTERFACE -->
+    <!-- CLAIM TRANSFER -->
+
+    <div id="claimPanel" class="card hidden">
+
+        <h2>Take Over Counter</h2>
+
+        <p>
+            You have received a counter transfer link.
+        </p>
+
+        <div class="notice">
+            Your device will take over the existing
+            counting station and its counting history.
+            The previous device will lose counting access.
+        </div>
+
+        <button id="claimButton" class="primary">
+            Accept Counter Transfer
+        </button>
+
+    </div>
+
+    <!-- MAIN COUNTER -->
 
     <div id="mainPanel" class="hidden">
 
@@ -337,8 +368,6 @@ th {
 
             <div id="total">0</div>
 
-            <!-- CAPACITY MONITORING -->
-
             <div id="capacityPanel" class="hidden">
 
                 <div id="capacityLabel" class="label"></div>
@@ -350,11 +379,8 @@ th {
                 </div>
 
                 <div class="capacity-details">
-
                     <span id="remainingCapacity"></span>
-
                     <span id="capacityWarning"></span>
-
                 </div>
 
                 <p id="capacityEstimate" class="label"></p>
@@ -362,7 +388,6 @@ th {
             </div>
 
             <p id="deviceCount" class="label"></p>
-
             <p id="pending"></p>
 
         </div>
@@ -375,14 +400,20 @@ th {
 
             <h2 id="entranceName"></h2>
 
+            <div id="pausedNotice" class="notice hidden">
+                Counting is paused for this device.
+            </div>
+
             <div class="buttons">
 
-                <button id="minus" class="counter-button">
+                <button id="minus"
+                    class="counter-button" disabled>
                     −
                     <span>EXIT</span>
                 </button>
 
-                <button id="plus" class="counter-button">
+                <button id="plus"
+                    class="counter-button" disabled>
                     +
                     <span>ENTRY</span>
                 </button>
@@ -415,7 +446,6 @@ th {
             <h2>Location Breakdown</h2>
 
             <table>
-
                 <thead>
                     <tr>
                         <th>Location</th>
@@ -426,7 +456,6 @@ th {
                 </thead>
 
                 <tbody id="breakdown"></tbody>
-
             </table>
 
         </div>
@@ -435,6 +464,39 @@ th {
             Copy Session Link
         </button>
 
+        <button id="transferButton" class="transfer-button">
+            Transfer My Counter
+        </button>
+
+        <!-- TRANSFER CONTROLS -->
+
+        <div id="transferPanel" class="card hidden">
+
+            <h2>Counter Transfer</h2>
+
+            <div class="notice">
+                Counting is paused during the handover.
+                Send the transfer link only to your replacement.
+                The link expires after 10 minutes.
+            </div>
+
+            <input id="transferLink" readonly>
+
+            <button id="copyTransferButton" class="primary">
+                Copy Transfer Link
+            </button>
+
+            <button id="cancelTransferButton" class="secondary">
+                Cancel Transfer and Resume Counting
+            </button>
+
+            <p class="label">
+                Wait for your replacement to accept
+                the transfer before leaving.
+            </p>
+
+        </div>
+
         <button id="newButton" class="secondary">
             Start New Building Session
         </button>
@@ -442,7 +504,7 @@ th {
     </div>
 
     <div class="footer">
-        Counter App · Version 2.1
+        Counter App · Version 2.2
     </div>
 
 </div>
@@ -457,9 +519,10 @@ const SUPABASE_KEY =
 
 const $ = id => document.getElementById(id);
 
-const sessionId = new URLSearchParams(
-    location.search
-).get("session");
+const params = new URLSearchParams(location.search);
+
+const sessionId = params.get("session");
+const transferId = params.get("transfer");
 
 const storageKey = "counter-v2:" + sessionId;
 
@@ -467,6 +530,8 @@ let state = null;
 let syncing = false;
 let connected = false;
 let storageFailed = false;
+let transferBusy = false;
+let initialized = false;
 
 function message(text) {
     $("message").textContent = text;
@@ -474,12 +539,18 @@ function message(text) {
 
 function showPanel(panel) {
 
-    ["createPanel", "joinPanel", "mainPanel"]
-        .forEach(id => {
-            $(id).classList.toggle(
-                "hidden", id !== panel
-            );
-        });
+    [
+        "createPanel",
+        "joinPanel",
+        "claimPanel",
+        "mainPanel"
+    ].forEach(id => {
+
+        $(id).classList.toggle(
+            "hidden", id !== panel
+        );
+
+    });
 }
 
 function saveState(nextState) {
@@ -501,10 +572,10 @@ function saveState(nextState) {
         storageFailed = true;
 
         message(
-            "Unable to save locally. Counting paused to prevent data loss."
+            "Local storage unavailable. Counting paused to prevent data loss."
         );
 
-        if (state && state.snapshot) render();
+        render();
 
         return false;
     }
@@ -551,6 +622,17 @@ async function rpc(name, parameters = {}) {
     }
 }
 
+function sessionURL(id) {
+
+    const url = new URL(
+        location.pathname, location.origin
+    );
+
+    url.searchParams.set("session", id);
+
+    return url.toString();
+}
+
 async function createSession() {
 
     const name = $("buildingInput").value.trim();
@@ -560,9 +642,7 @@ async function createSession() {
     );
 
     if (!name) {
-
         message("Please enter a building name.");
-
         return;
     }
 
@@ -572,9 +652,7 @@ async function createSession() {
         capacity > 2147483647
     ) {
 
-        message(
-            "Please enter a valid maximum capacity."
-        );
+        message("Please enter a valid maximum capacity.");
 
         return;
     }
@@ -597,11 +675,7 @@ async function createSession() {
             throw new Error("Session not created");
         }
 
-        const url = new URL(location.href);
-
-        url.searchParams.set("session", id);
-
-        location.href = url.toString();
+        location.href = sessionURL(id);
 
     } catch (error) {
 
@@ -635,7 +709,10 @@ async function joinSession() {
                 counterId: null,
                 name: name,
                 pending: [],
-                snapshot: null
+                snapshot: null,
+                paused: false,
+                transferred: false,
+                transferLink: null
             })) return;
         }
 
@@ -695,12 +772,7 @@ function renderCapacity(total, capacity) {
 
     const percentage = total / capacity * 100;
 
-    const barPercentage = Math.max(
-        0, Math.min(100, percentage)
-    );
-
     let color = "#16a34a";
-
     let warning = "Below capacity";
 
     if (total > capacity) {
@@ -736,7 +808,7 @@ function renderCapacity(total, capacity) {
     $("capacityPercent").style.color = color;
 
     $("capacityFill").style.width =
-        barPercentage + "%";
+        Math.max(0, Math.min(100, percentage)) + "%";
 
     $("capacityFill").style.background = color;
 
@@ -770,10 +842,52 @@ function renderCapacity(total, capacity) {
 
 function render() {
 
-    if (!state || !state.snapshot) {
+    if (!state) return;
 
-        $("plus").disabled = true;
-        $("minus").disabled = true;
+    const locked =
+        storageFailed ||
+        state.paused ||
+        state.transferred ||
+        transferBusy ||
+        !state.snapshot;
+
+    $("plus").disabled = locked;
+    $("minus").disabled = locked;
+
+    $("transferButton").disabled =
+        locked ||
+        !connected ||
+        !navigator.onLine;
+
+    $("newButton").disabled =
+        transferBusy ||
+        (state.paused && !state.transferred);
+
+    $("transferPanel").classList.toggle(
+        "hidden",
+        !state.paused || !!state.transferred
+    );
+
+    $("transferLink").value =
+        state.transferLink || "";
+
+    $("copyTransferButton").disabled =
+        !state.transferLink || transferBusy;
+
+    $("cancelTransferButton").disabled =
+        transferBusy || !navigator.onLine;
+
+    $("pausedNotice").classList.toggle(
+        "hidden",
+        !state.paused && !state.transferred
+    );
+
+    $("pausedNotice").textContent =
+        state.transferred
+            ? "Counter transferred. This device no longer has counting access."
+            : "Counting paused during transfer.";
+
+    if (!state.snapshot) {
 
         $("status").textContent = "Connecting...";
 
@@ -836,7 +950,7 @@ function render() {
     $("myNet").textContent = signed(mine.net);
 
     $("deviceCount").textContent =
-        counters.length + " of 3 devices registered";
+        counters.length + " of 3 counting stations";
 
     $("pending").textContent =
         state.pending.length
@@ -844,14 +958,31 @@ function render() {
               " unsynced events · Estimated total"
             : "";
 
-    $("plus").disabled = storageFailed;
-
-    $("minus").disabled = storageFailed;
-
-    if (!navigator.onLine || !connected) {
+    if (state.transferred) {
 
         $("status").textContent =
-            "● Offline or reconnecting";
+            "● Counter successfully transferred";
+
+        $("status").style.color = "#0f766e";
+
+    } else if (storageFailed) {
+
+        $("status").textContent =
+            "● Local storage error";
+
+        $("status").style.color = "#dc2626";
+
+    } else if (state.paused) {
+
+        $("status").textContent =
+            "● Transfer in progress · Counting paused";
+
+        $("status").style.color = "#b45309";
+
+    } else if (!navigator.onLine || !connected) {
+
+        $("status").textContent =
+            "● Offline or reconnecting · Estimated total";
 
         $("status").style.color = "#b45309";
 
@@ -908,10 +1039,14 @@ function render() {
 
 function addEvent(direction) {
 
-    if (!state || !state.snapshot || storageFailed) {
-
-        return;
-    }
+    if (
+        !state ||
+        !state.snapshot ||
+        storageFailed ||
+        state.paused ||
+        state.transferred ||
+        transferBusy
+    ) return;
 
     const event = {
         id: crypto.randomUUID(),
@@ -919,12 +1054,10 @@ function addEvent(direction) {
         occurred_at: new Date().toISOString()
     };
 
-    const nextState = {
+    if (!saveState({
         ...state,
         pending: [...state.pending, event]
-    };
-
-    if (!saveState(nextState)) return;
+    })) return;
 
     render();
 
@@ -938,7 +1071,7 @@ async function synchronize() {
         !state ||
         !state.counterId ||
         storageFailed
-    ) return;
+    ) return false;
 
     if (!navigator.onLine) {
 
@@ -946,12 +1079,53 @@ async function synchronize() {
 
         render();
 
-        return;
+        return false;
     }
 
     syncing = true;
 
     try {
+
+        const authorized = await rpc(
+            "v22_check_device",
+            {
+                p_counter_id: state.counterId,
+                p_device_token: state.token
+            }
+        );
+
+        if (authorized !== true) {
+
+            const snapshot = await rpc(
+                "v21_get_session",
+                { p_session_id: sessionId }
+            );
+
+            saveState({
+                ...state,
+                snapshot: snapshot || state.snapshot,
+                transferred: true,
+                paused: true,
+                transferLink: null
+            });
+
+            connected = true;
+
+            if (state.pending.length) {
+
+                message(
+                    "This device has unsent counts. Manual reconciliation is required."
+                );
+
+            } else {
+
+                message(
+                    "Your counter is now operated by another device."
+                );
+            }
+
+            return false;
+        }
 
         const batch = state.pending.slice(0, 500);
 
@@ -1001,22 +1175,28 @@ async function synchronize() {
             ...state,
             snapshot: snapshot,
             pending: remaining
-        })) return;
+        })) return false;
 
         connected = true;
 
-        message("");
+        if (!transferBusy && !state.paused) {
+            message("");
+        }
+
+        return true;
 
     } catch (error) {
 
         connected = false;
 
-        if (!state.snapshot) {
+        if (!state.snapshot || transferBusy) {
 
             message(error.message);
         }
 
         console.error(error);
+
+        return false;
 
     } finally {
 
@@ -1026,26 +1206,307 @@ async function synchronize() {
     }
 }
 
-async function shareSession() {
+async function copyText(text) {
 
     try {
 
-        await navigator.clipboard.writeText(
-            location.href
-        );
+        await navigator.clipboard.writeText(text);
 
-        alert("Session link copied!");
+        alert("Link copied!");
 
     } catch (error) {
 
-        prompt(
-            "Copy this session link:",
-            location.href
+        prompt("Copy this link:", text);
+    }
+}
+
+async function shareSession() {
+
+    await copyText(sessionURL(sessionId));
+}
+
+function waitForSync() {
+
+    return new Promise(resolve => {
+
+        const timer = setInterval(() => {
+
+            if (!syncing) {
+
+                clearInterval(timer);
+
+                resolve();
+            }
+
+        }, 100);
+    });
+}
+
+async function startTransfer() {
+
+    if (
+        !state ||
+        state.transferred ||
+        state.paused ||
+        transferBusy ||
+        storageFailed
+    ) return;
+
+    if (!navigator.onLine || !connected) {
+
+        message(
+            "An internet connection is required to transfer a counter."
         );
+
+        return;
+    }
+
+    if (!confirm(
+        "Transfer this entrance to another device? Counting will pause during the handover."
+    )) return;
+
+    transferBusy = true;
+
+    if (!saveState({
+        ...state,
+        paused: true,
+        transferLink: null
+    })) {
+
+        transferBusy = false;
+
+        return;
+    }
+
+    render();
+
+    message("Synchronizing all counting events...");
+
+    try {
+
+        await waitForSync();
+
+        do {
+
+            const success = await synchronize();
+
+            if (!success || state.transferred) {
+
+                throw new Error(
+                    "Unable to confirm synchronization. Transfer paused."
+                );
+            }
+
+        } while (state.pending.length > 0);
+
+        const id = await rpc(
+            "v22_create_transfer",
+            {
+                p_counter_id: state.counterId,
+                p_device_token: state.token
+            }
+        );
+
+        if (!id) {
+
+            throw new Error(
+                "Transfer link not created"
+            );
+        }
+
+        const url = new URL(
+            location.pathname, location.origin
+        );
+
+        url.searchParams.set("session", sessionId);
+        url.searchParams.set("transfer", id);
+
+        if (!saveState({
+            ...state,
+            transferLink: url.toString()
+        })) return;
+
+        message(
+            "Transfer link ready. Send it to your replacement."
+        );
+
+    } catch (error) {
+
+        message(
+            error.message +
+            " Cancel the transfer before resuming counting."
+        );
+
+    } finally {
+
+        transferBusy = false;
+
+        render();
+    }
+}
+
+async function cancelTransfer() {
+
+    if (
+        !state ||
+        state.transferred ||
+        transferBusy
+    ) return;
+
+    transferBusy = true;
+
+    render();
+
+    try {
+
+        const cancelled = await rpc(
+            "v22_cancel_transfer",
+            {
+                p_counter_id: state.counterId,
+                p_device_token: state.token
+            }
+        );
+
+        if (cancelled !== true) {
+
+            throw new Error(
+                "Cancellation could not be confirmed"
+            );
+        }
+
+        if (!saveState({
+            ...state,
+            paused: false,
+            transferLink: null
+        })) return;
+
+        message("Transfer cancelled. Counting resumed.");
+
+    } catch (error) {
+
+        message(
+            "Unable to cancel: " + error.message
+        );
+
+    } finally {
+
+        transferBusy = false;
+
+        render();
+
+        synchronize();
+    }
+}
+
+async function claimTransfer() {
+
+    if (!transferId || !sessionId) {
+
+        message("Invalid transfer link.");
+
+        return;
+    }
+
+    if (!navigator.onLine) {
+
+        message("Connect to the internet to accept this transfer.");
+
+        return;
+    }
+
+    $("claimButton").disabled = true;
+
+    message("Accepting counter transfer...");
+
+    try {
+
+        const existing = JSON.parse(
+            localStorage.getItem(storageKey) || "null"
+        );
+
+        const claimKey =
+            "counter-claim:" + transferId;
+
+        let token = localStorage.getItem(claimKey);
+
+        if (
+            existing &&
+            existing.pending &&
+            existing.pending.length
+        ) {
+
+            throw new Error(
+                "This device has unsynchronized counts. Synchronize those first."
+            );
+        }
+
+        if (
+            existing &&
+            existing.counterId &&
+            !existing.transferred &&
+            existing.token !== token
+        ) {
+
+            throw new Error(
+                "This browser already operates a counter in this session. Use a different device or browser."
+            );
+        }
+
+        if (!token) {
+
+            token = crypto.randomUUID();
+
+            localStorage.setItem(claimKey, token);
+        }
+
+        const result = await rpc(
+            "v22_claim_transfer",
+            {
+                p_transfer_id: transferId,
+                p_new_device_token: token
+            }
+        );
+
+        if (
+            !result ||
+            result.session_id !== sessionId ||
+            !result.counter_id
+        ) {
+
+            throw new Error(
+                "Transfer response could not be verified"
+            );
+        }
+
+        if (!saveState({
+            token: token,
+            counterId: result.counter_id,
+            name: result.name,
+            pending: [],
+            snapshot: null,
+            paused: false,
+            transferred: false,
+            transferLink: null
+        })) return;
+
+        location.href = sessionURL(sessionId);
+
+    } catch (error) {
+
+        message(error.message);
+
+        $("claimButton").disabled = false;
     }
 }
 
 async function initialize() {
+
+    if (transferId) {
+
+        showPanel("claimPanel");
+
+        return;
+    }
 
     if (!sessionId) {
 
@@ -1109,18 +1570,41 @@ $("createButton").onclick = createSession;
 
 $("joinButton").onclick = joinSession;
 
+$("claimButton").onclick = claimTransfer;
+
 $("plus").onclick = () => addEvent(1);
 
 $("minus").onclick = () => addEvent(-1);
 
 $("shareButton").onclick = shareSession;
 
+$("transferButton").onclick = startTransfer;
+
+$("cancelTransferButton").onclick = cancelTransfer;
+
+$("copyTransferButton").onclick = () => {
+
+    if (state && state.transferLink) {
+
+        copyText(state.transferLink);
+    }
+};
+
 $("newButton").onclick = () => {
 
     if (state && state.pending.length) {
 
         alert(
-            "Please reconnect and synchronize all pending counts first."
+            "Please resolve all unsynchronized counts first."
+        );
+
+        return;
+    }
+
+    if (state && state.paused && !state.transferred) {
+
+        alert(
+            "Complete or cancel the counter transfer first."
         );
 
         return;
@@ -1132,7 +1616,13 @@ $("newButton").onclick = () => {
     }
 };
 
-window.addEventListener("online", synchronize);
+window.addEventListener("online", () => {
+
+    if (initialized && !transferBusy) {
+
+        synchronize();
+    }
+});
 
 window.addEventListener("offline", () => {
 
@@ -1141,9 +1631,19 @@ window.addEventListener("offline", () => {
     render();
 });
 
-setInterval(synchronize, 1000);
+setInterval(() => {
 
-initialize();
+    if (initialized && !transferBusy) {
+
+        synchronize();
+    }
+
+}, 1000);
+
+initialize().finally(() => {
+
+    initialized = true;
+});
 
 </script>
 
