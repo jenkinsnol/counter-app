@@ -5,9 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
-<title>Counter App V2</title>
+<title>Counter App V2.1</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -57,7 +58,7 @@ input {
     border: 1px solid #cbd5e1;
     border-radius: 10px;
     font-size: 16px;
-    margin: 10px 0;
+    margin: 10px 0 18px;
 }
 
 button {
@@ -125,6 +126,41 @@ button:disabled {
     letter-spacing: -4px;
     margin: 10px 0;
     font-variant-numeric: tabular-nums;
+}
+
+#capacityPercent {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.capacity-track {
+    width: 100%;
+    height: 13px;
+    border-radius: 20px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin: 15px 0 10px;
+}
+
+#capacityFill {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: #16a34a;
+    transition: width 0.15s ease;
+}
+
+.capacity-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+#capacityWarning {
+    font-weight: bold;
 }
 
 .stats {
@@ -205,6 +241,7 @@ th {
     font-size: 12px;
     margin: 20px 0;
 }
+
 </style>
 </head>
 
@@ -222,10 +259,12 @@ th {
     <!-- CREATE BUILDING SESSION -->
 
     <div id="createPanel" class="card hidden">
+
         <h2>Create Building Session</h2>
-        <p class="label">
-            Enter the name of your venue or event.
-        </p>
+
+        <label for="buildingInput" class="label">
+            Building or event name
+        </label>
 
         <input
             id="buildingInput"
@@ -233,14 +272,30 @@ th {
             maxlength="100"
         >
 
+        <label for="capacityInput" class="label">
+            Maximum building capacity
+        </label>
+
+        <input
+            id="capacityInput"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="2147483647"
+            step="1"
+            placeholder="e.g. 300"
+        >
+
         <button id="createButton" class="primary">
             Create Session
         </button>
+
     </div>
 
     <!-- REGISTER NAMED ENTRANCE -->
 
     <div id="joinPanel" class="card hidden">
+
         <h2>Name Your Counter</h2>
 
         <p id="joinBuilding"></p>
@@ -263,6 +318,7 @@ th {
         <p class="label center">
             Maximum 3 registered devices per session
         </p>
+
     </div>
 
     <!-- MAIN COUNTING INTERFACE -->
@@ -281,7 +337,32 @@ th {
 
             <div id="total">0</div>
 
+            <!-- CAPACITY MONITORING -->
+
+            <div id="capacityPanel" class="hidden">
+
+                <div id="capacityLabel" class="label"></div>
+
+                <div id="capacityPercent">0% Full</div>
+
+                <div class="capacity-track">
+                    <div id="capacityFill"></div>
+                </div>
+
+                <div class="capacity-details">
+
+                    <span id="remainingCapacity"></span>
+
+                    <span id="capacityWarning"></span>
+
+                </div>
+
+                <p id="capacityEstimate" class="label"></p>
+
+            </div>
+
             <p id="deviceCount" class="label"></p>
+
             <p id="pending"></p>
 
         </div>
@@ -334,6 +415,7 @@ th {
             <h2>Location Breakdown</h2>
 
             <table>
+
                 <thead>
                     <tr>
                         <th>Location</th>
@@ -344,6 +426,7 @@ th {
                 </thead>
 
                 <tbody id="breakdown"></tbody>
+
             </table>
 
         </div>
@@ -359,7 +442,7 @@ th {
     </div>
 
     <div class="footer">
-        Counter App · Version 2 Prototype
+        Counter App · Version 2.1
     </div>
 
 </div>
@@ -390,6 +473,7 @@ function message(text) {
 }
 
 function showPanel(panel) {
+
     ["createPanel", "joinPanel", "mainPanel"]
         .forEach(id => {
             $(id).classList.toggle(
@@ -399,7 +483,9 @@ function showPanel(panel) {
 }
 
 function saveState(nextState) {
+
     try {
+
         localStorage.setItem(
             storageKey,
             JSON.stringify(nextState)
@@ -411,6 +497,7 @@ function saveState(nextState) {
         return true;
 
     } catch (error) {
+
         storageFailed = true;
 
         message(
@@ -459,6 +546,7 @@ async function rpc(name, parameters = {}) {
         return await response.json();
 
     } finally {
+
         clearTimeout(timeout);
     }
 }
@@ -467,8 +555,27 @@ async function createSession() {
 
     const name = $("buildingInput").value.trim();
 
+    const capacity = Number(
+        $("capacityInput").value
+    );
+
     if (!name) {
+
         message("Please enter a building name.");
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(capacity) ||
+        capacity <= 0 ||
+        capacity > 2147483647
+    ) {
+
+        message(
+            "Please enter a valid maximum capacity."
+        );
+
         return;
     }
 
@@ -479,11 +586,16 @@ async function createSession() {
     try {
 
         const id = await rpc(
-            "v2_create_session",
-            { p_name: name }
+            "v21_create_session",
+            {
+                p_name: name,
+                p_capacity: capacity
+            }
         );
 
-        if (!id) throw new Error("Session not created");
+        if (!id) {
+            throw new Error("Session not created");
+        }
 
         const url = new URL(location.href);
 
@@ -504,7 +616,9 @@ async function joinSession() {
     const name = $("entranceInput").value.trim();
 
     if (!name) {
+
         message("Please name your counter.");
+
         return;
     }
 
@@ -535,6 +649,7 @@ async function joinSession() {
         );
 
         if (!counterId) {
+
             throw new Error("Registration failed");
         }
 
@@ -545,6 +660,8 @@ async function joinSession() {
         })) return;
 
         showPanel("mainPanel");
+
+        render();
 
         await synchronize();
 
@@ -559,15 +676,107 @@ async function joinSession() {
 }
 
 function signed(number) {
-    return number > 0 ? "+" + number : String(number);
+
+    return number > 0
+        ? "+" + number
+        : String(number);
+}
+
+function renderCapacity(total, capacity) {
+
+    if (!Number.isFinite(capacity) || capacity <= 0) {
+
+        $("capacityPanel").classList.add("hidden");
+
+        return;
+    }
+
+    $("capacityPanel").classList.remove("hidden");
+
+    const percentage = total / capacity * 100;
+
+    const barPercentage = Math.max(
+        0, Math.min(100, percentage)
+    );
+
+    let color = "#16a34a";
+
+    let warning = "Below capacity";
+
+    if (total > capacity) {
+
+        color = "#dc2626";
+        warning = "OVER CAPACITY";
+
+    } else if (total === capacity) {
+
+        color = "#dc2626";
+        warning = "AT CAPACITY";
+
+    } else if (percentage >= 80) {
+
+        color = "#d97706";
+        warning = "Approaching capacity";
+    }
+
+    if (total < 0) {
+
+        color = "#dc2626";
+        warning = "Verify counts";
+    }
+
+    $("capacityLabel").textContent =
+        "Maximum capacity: " + capacity;
+
+    $("capacityPercent").textContent =
+        total < 0
+            ? "Invalid occupancy"
+            : percentage.toFixed(1) + "% Full";
+
+    $("capacityPercent").style.color = color;
+
+    $("capacityFill").style.width =
+        barPercentage + "%";
+
+    $("capacityFill").style.background = color;
+
+    $("capacityWarning").textContent = warning;
+
+    $("capacityWarning").style.color = color;
+
+    if (total < 0) {
+
+        $("remainingCapacity").textContent =
+            "Capacity unavailable";
+
+    } else if (total > capacity) {
+
+        $("remainingCapacity").textContent =
+            (total - capacity) + " over capacity";
+
+    } else {
+
+        $("remainingCapacity").textContent =
+            (capacity - total) + " spaces remaining";
+    }
+
+    $("capacityEstimate").textContent =
+        !connected ||
+        !navigator.onLine ||
+        state.pending.length
+            ? "Estimated capacity · Awaiting synchronization"
+            : "Based on synchronized records; other devices may be offline.";
 }
 
 function render() {
 
     if (!state || !state.snapshot) {
+
         $("plus").disabled = true;
         $("minus").disabled = true;
+
         $("status").textContent = "Connecting...";
+
         return;
     }
 
@@ -582,6 +791,7 @@ function render() {
     );
 
     if (!mine) {
+
         mine = {
             id: state.counterId,
             name: state.name,
@@ -596,8 +806,11 @@ function render() {
     for (const event of state.pending) {
 
         if (event.direction === 1) {
+
             mine.entries++;
+
         } else {
+
             mine.exits++;
         }
 
@@ -632,12 +845,13 @@ function render() {
             : "";
 
     $("plus").disabled = storageFailed;
+
     $("minus").disabled = storageFailed;
 
     if (!navigator.onLine || !connected) {
 
         $("status").textContent =
-            "● Offline or reconnecting · Estimated total";
+            "● Offline or reconnecting";
 
         $("status").style.color = "#b45309";
 
@@ -657,9 +871,12 @@ function render() {
     }
 
     if (total < 0) {
+
         $("pending").textContent +=
             " | Negative total: verify counts.";
     }
+
+    renderCapacity(total, snapshot.capacity);
 
     const body = $("breakdown");
 
@@ -692,6 +909,7 @@ function render() {
 function addEvent(direction) {
 
     if (!state || !state.snapshot || storageFailed) {
+
         return;
     }
 
@@ -756,16 +974,20 @@ async function synchronize() {
                     acknowledged.includes(event.id)
                 )
             ) {
-                throw new Error("Incomplete event confirmation");
+
+                throw new Error(
+                    "Incomplete event confirmation"
+                );
             }
         }
 
         const snapshot = await rpc(
-            "v2_get_session",
+            "v21_get_session",
             { p_session_id: sessionId }
         );
 
         if (!snapshot) {
+
             throw new Error("Session not found");
         }
 
@@ -790,6 +1012,7 @@ async function synchronize() {
         connected = false;
 
         if (!state.snapshot) {
+
             message(error.message);
         }
 
@@ -836,6 +1059,7 @@ async function initialize() {
         const saved = localStorage.getItem(storageKey);
 
         if (saved) {
+
             state = JSON.parse(saved);
         }
 
@@ -852,18 +1076,23 @@ async function initialize() {
             showPanel("joinPanel");
 
             const snapshot = await rpc(
-                "v2_get_session",
+                "v21_get_session",
                 { p_session_id: sessionId }
             );
 
             if (!snapshot) {
+
                 throw new Error("Session not found");
             }
 
             $("joinBuilding").textContent =
-                snapshot.building_name;
+                snapshot.building_name +
+                (snapshot.capacity
+                    ? " · Capacity: " + snapshot.capacity
+                    : "");
 
             if (state && state.name) {
+
                 $("entranceInput").value = state.name;
             }
         }
@@ -913,14 +1142,6 @@ window.addEventListener("offline", () => {
 });
 
 setInterval(synchronize, 1000);
-
-if ("serviceWorker" in navigator) {
-
-    navigator.serviceWorker.register("/sw.js")
-        .catch(error => console.log(
-            "Offline page caching not ready:", error
-        ));
-}
 
 initialize();
 
