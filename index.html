@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter App</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            color: #111827;
+            text-align: center;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+        }
+
+        #count {
+            font-size: 100px;
+            font-weight: bold;
+            margin: 40px 0;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            touch-action: manipulation;
+            color: white;
+        }
+
+        .counter-button {
+            flex: 1;
+            height: 120px;
+            font-size: 60px;
+        }
+
+        #dec {
+            background: #dc2626;
+        }
+
+        #inc {
+            background: #16a34a;
+        }
+
+        #reset {
+            background: #374151;
+            padding: 15px 30px;
+            font-size: 16px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Counter App</h1>
+        <p>Live Attendance Counter</p>
+
+        <div id="count">0</div>
+
+        <div class="buttons">
+            <button class="counter-button" id="dec">−</button>
+            <button class="counter-button" id="inc">+</button>
+        </div>
+
+        <button id="reset">Reset Counter</button>
+    </div>
+
+    <script>
+        let count = 0;
+
+        function updateCount() {
+            document.getElementById("count").textContent = count;
+        }
+
+        document.getElementById("inc").onclick = function() {
+            count++;
+            updateCount();
+        };
+
+        document.getElementById("dec").onclick = function() {
+            if (count > 0) {
+                count--;
+                updateCount();
+            }
+        };
+
+        document.getElementById("reset").onclick = function() {
+            if (confirm("Reset the counter to zero?")) {
+                count = 0;
+                updateCount();
+            }
+        };
+    </script>
+</body>
+</html>
