@@ -209,16 +209,20 @@
             }
         }
 
-        async function refreshCount() {
-            if (!sessionId || busy) return;
+   
+        let refreshing = false;
 
-            busy = true;
-            updateButtons();
+        async function refreshCount() {
+            if (!sessionId || busy || refreshing) return;
+
+            refreshing = true;
 
             try {
                 const count = await rpc("get_count", {
                     session_id: sessionId
                 });
+
+                if (busy) return;
 
                 if (count === null) {
                     connected = false;
@@ -231,12 +235,13 @@
                 showStatus("● Connected to shared counter", "#16a34a");
 
             } catch (error) {
-                console.error(error);
-                connected = false;
-                showStatus("Connection lost. Reconnecting...", "#dc2626");
+                if (!busy) {
+                    connected = false;
+                    showStatus("Connection lost. Reconnecting...", "#dc2626");
+                }
 
             } finally {
-                busy = false;
+                refreshing = false;
                 updateButtons();
             }
         }
